@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Liquid Wealth Tracker - Monitor your liquid assets, net worth, and financial growth across multiple accounts">
+    <meta name="keywords" content="wealth tracker, net worth, finance, assets, portfolio, money management">
+    <meta name="author" content="xqlvr">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Liquid Wealth Tracker - Personal Wealth Dashboard">
+    <meta property="og:description" content="Track liquid assets, net worth, and financial growth in real-time">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://raw.githubusercontent.com/xqlvr/liquid-wealth-tracker/main/preview.png">
+
+    <title>Liquid Wealth Tracker - Personal Wealth Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Top Controls -->
+    <div class="controls-top">
+        <button id="themeToggle" class="ctrl-btn" aria-label="Toggle theme">
+            <i data-lucide="sun"></i>
+        </button>
+        <button id="audioToggle" class="ctrl-btn" aria-label="Toggle sound">
+            <i data-lucide="volume-2"></i>
+        </button>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Header with Net Worth -->
+        <header class="header-panel">
+            <div class="branding">
+                <i data-lucide="trending-up"></i>
+                <div>
+                    <h1>Liquid Wealth Tracker</h1>
+                    <p class="subtitle">Personal Net Worth Dashboard</p>
+                </div>
+            </div>
+
+            <div class="net-worth-display">
+                <span class="net-worth-label">Total Net Worth</span>
+                <span class="net-worth-amount" id="totalNetWorth">$0.00</span>
+                <span class="net-worth-change" id="netWorthChange">—</span>
+            </div>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+
+            <!-- Left Column: Accounts -->
+            <section class="panel accounts-panel">
+                <div class="panel-header">
+                    <h2><i data-lucide="wallet"></i> Accounts</h2>
+                    <button id="addAccountBtn" class="btn-primary">
+                        <i data-lucide="plus"></i> Add Account
+                    </button>
+                </div>
+
+                <div class="accounts-list" id="accountsList">
+                    <div class="empty-state">
+                        <i data-lucide="wallet"></i>
+                        <p>No accounts yet. Add your first account to start tracking.</p>
+                        <button id="demoAccountsBtn" class="btn-secondary">
+                            <i data-lucide="database"></i> Load Demo Accounts
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Middle Column: Charts -->
+            <div class="charts-column">
+                <!-- Asset Allocation Chart -->
+                <section class="panel chart-panel">
+                    <div class="panel-header">
+                        <h2><i data-lucide="pie-chart"></i> Asset Allocation</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                </section>
+
+                <!-- Wealth Trend Chart -->
+                <section class="panel chart-panel">
+                    <div class="panel-header">
+                        <h2><i data-lucide="trending-up"></i> Wealth Trend</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Actions & Summary -->
+            <aside class="sidebar">
+                <!-- Summary Stats -->
+                <section class="panel stats-panel">
+                    <h3><i data-lucide="bar-chart-3"></i> Summary</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Accounts</span>
+                        <span class="stat-value" id="accountCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Largest Account</span>
+                        <span class="stat-value" id="largestAccount">—</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Last Updated</span>
+                        <span class="stat-value" id="lastUpdated">—</span>
+                    </div>
+                </section>
+
+                <!-- Quick Actions -->
+                <section class="panel actions-panel">
+                    <h3><i data-lucide="zap"></i> Quick Actions</h3>
+                    <button id="snapshotBtn" class="action-btn">
+                        <i data-lucide="camera"></i> Save Snapshot
+                    </button>
+                    <button id="exportCsvBtn" class="action-btn">
+                        <i data-lucide="file-spreadsheet"></i> Export CSV
+                    </button>
+                    <button id="exportJsonBtn" class="action-btn">
+                        <i data-lucide="download"></i> Export JSON
+                    </button>
+                    <button id="importJsonBtn" class="action-btn">
+                        <i data-lucide="upload"></i> Import Data
+                    </button>
+                    <button id="printBtn" class="action-btn">
+                        <i data-lucide="printer"></i> Print Report
+                    </button>
+                    <button id="resetBtn" class="action-btn danger">
+                        <i data-lucide="trash-2"></i> Reset All
+                    </button>
+                </section>
+            </aside>
+
+        </div>
+
+    </div>
+
+    <!-- Modal: Add/Edit Account -->
+    <div class="modal-overlay" id="accountModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Account</h2>
+                <button class="close-btn" id="closeModalBtn" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <form id="accountForm" class="modal-body">
+                <div class="form-group">
+                    <label for="accountName">Account Name</label>
+                    <input type="text" id="accountName" class="input-field" placeholder="e.g., Main Checking" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="accountType">Account Type</label>
+                    <select id="accountType" class="input-field" required>
+                        <option value="checking">💵 Checking Account</option>
+                        <option value="savings">🏦 Savings Account</option>
+                        <option value="investment">📈 Investment Account</option>
+                        <option value="crypto">₿ Cryptocurrency Wallet</option>
+                        <option value="cash">💰 Cash</option>
+                        <option value="other">📦 Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="accountBalance">Current Balance</label>
+                    <input type="number" id="accountBalance" class="input-field" placeholder="0.00" step="0.01" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="accountCurrency">Currency</label>
+                    <select id="accountCurrency" class="input-field">
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="JPY">JPY (¥)</option>
+                        <option value="IDR">IDR (Rp)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="accountNotes">Notes (Optional)</label>
+                    <textarea id="accountNotes" class="input-field" rows="2" placeholder="Additional details..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancelModalBtn" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i data-lucide="check-circle"></i>
+        <span id="toastMessage">Success</span>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="fileInput" accept=".json" style="display: none;">
+
+    <script defer src="app.js"></script>
+</body>
+</html>
